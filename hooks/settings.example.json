@@ -1,0 +1,13 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "~/.claude/hooks/block-dangerous.sh" },
+          { "type": "command", "command": "~/.claude/hooks/block-secrets.sh" }
+        ]
+      }
+    ]
+  }
+}

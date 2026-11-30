@@ -1,0 +1,103 @@
+# 🎬 Claude Code YouTube Kit — 클로드 코드로 유튜브 채널 운영하기
+
+> 대본 → 녹음 → 자막 → 썸네일 → 업로드 → 성과 점검까지, 유튜브 채널 운영의 반복 작업을 **클로드 코드**에게 맡기는 세팅 키트입니다.
+> 복사해서 내 채널 정보만 채우면 바로 쓸 수 있는 **CLAUDE.md 템플릿 · 스킬 8개 · 안전 훅 2개**가 들어 있습니다.
+
+**English summary** — A starter kit for running a YouTube channel with Claude Code: a `CLAUDE.md` template, 8 skills (script, subtitles, video editing with Remotion, thumbnail brief, description, upload checklist, analytics review, trend scout) and 2 safety hooks. Korean-first; copy, fill in your channel details, and go.
+
+---
+
+## 🗺️ 한눈에 보기
+
+```
+1. 소재 찾기    trend-scout
+2. 대본         script-writer
+3. 녹음·촬영    🎙 사람이 직접
+4. 자막·컷      subtitle-chunker
+5. 편집·렌더    video-editor
+6. 썸네일       thumbnail-brief
+7. 설명란       description-writer
+8. 업로드       upload-checklist   (공개 글은 사람이 승인)
+9. 성과 점검    analytics-review   → 다음 소재로
+```
+
+사람이 하는 일은 **주제 고르기, 녹음·촬영, 공개 전 확인** 세 가지입니다. 나머지는 클로드 코드가 초안을 만들고, 사람이 승인합니다.
+
+## 📦 들어 있는 것
+
+| 폴더                        | 내용                                                         |
+| --------------------------- | ------------------------------------------------------------ |
+| `CLAUDE.md.template`        | 채널 정보, 폴더 구조, 공개 전 확인, 숫자·비밀 정보 규칙      |
+| `skills/script-writer`      | 녹음용 대본 (🎙 대사 + 🎬 화면 지시 + 팩트 체크 표)           |
+| `skills/description-writer` | 설명란·목차·태그·고정 댓글                                   |
+| `skills/thumbnail-brief`    | 질문형 헤드라인 3개 + 칩 + 그래픽, 최근 썸네일과 다른 팔레트 |
+| `skills/subtitle-chunker`   | 받아쓰기, 다시 말한 문장 컷, 문장 단위 자막                  |
+| `skills/video-editor` | 대본의 🎬 화면 지시 → 장면 표 → 장면 코드(Remotion) → 렌더 → 음량 맞추기 |
+| `skills/upload-checklist`   | 계정 확인 · 승인 · 중복 방지 체크리스트                      |
+| `skills/analytics-review`   | 같은 유형끼리 비교하고 다음 행동 1~3개                       |
+| `skills/trend-scout`        | 최근 7일 인기 영상 → 내 채널 각도 한 줄                      |
+| `hooks/`                    | 위험 명령 차단, 비밀 파일 출력 차단                          |
+| `docs/`                     | 설치 가이드, **편집 가이드(코드로 편집하기)**, 작업 흐름, 안전 원칙, 추천 MCP |
+
+## ⚡ 5분 설치
+
+```bash
+# 1. 받기
+git clone https://github.com/melocream/claude-youtube-kit.git
+cd claude-youtube-kit
+
+# 2. 스킬 복사 (모든 프로젝트에서 쓰기)
+mkdir -p ~/.claude/skills
+cp -R skills/* ~/.claude/skills/
+
+# 3. 영상 프로젝트 폴더에 규칙 파일 넣기
+cp CLAUDE.md.template ~/내영상폴더/CLAUDE.md   # 열어서 [ ] 부분 채우기
+
+# 4. (선택) 안전 훅
+mkdir -p ~/.claude/hooks
+cp hooks/*.sh ~/.claude/hooks/ && chmod +x ~/.claude/hooks/*.sh
+# hooks/settings.example.json 내용을 ~/.claude/settings.json 의 "hooks"에 합치기 (jq 필요)
+```
+
+설치 후 영상 폴더에서 `claude`를 실행하고 이렇게 말해 보세요.
+
+```
+이 주제로 8분짜리 대본 써 줘: [주제]
+녹음 파일 넣었어. 받아쓰고 다시 말한 곳 표시해 줘
+설명란이랑 썸네일 문구 후보 보여 줘
+```
+
+자세한 내용은 [docs/setup.md](docs/setup.md), 편집 방식은 [docs/editing.md](docs/editing.md)를 보세요.
+
+## 🛡️ 이 키트의 원칙
+
+1. **공개되는 글은 사람이 먼저 본다** — 제목·설명·댓글·캡션은 승인 후에만 올립니다
+2. **올리기 직전 계정을 확인한다** — 채널이 여러 개라면 가장 흔한 사고입니다
+3. **실패하면 다시 누르지 말고 먼저 확인한다** — 중복 업로드·중복 댓글 방지
+4. **숫자는 출처와 함께** — 확인 못 한 건 [확인 필요]
+5. **비밀 키는 화면에 안 띄운다** — 훅으로 막아 둡니다
+
+[docs/safety.md](docs/safety.md)에 이유와 사례를 정리했습니다.
+
+## ✏️ 내 채널에 맞게 고치기
+
+스킬은 그냥 마크다운 파일입니다. 결과가 마음에 안 들면 **규칙을 한 줄 추가**하세요. 예를 들어 썸네일이 매번 비슷하다면 `thumbnail-brief/SKILL.md`의 규칙에 "배경은 사진 말고 단색" 같은 줄을 넣으면 됩니다. 이렇게 쌓인 규칙이 곧 내 채널의 매뉴얼이 됩니다.
+
+## 🤝 기여
+
+내 채널에서 잘 쓰는 스킬이 있다면 PR로 보내 주세요. `skills/스킬이름/SKILL.md` 하나면 됩니다.
+
+## 📚 함께 보면 좋은 자료
+
+- [awesome-llm-study](https://github.com/melocream/awesome-llm-study) — LLM·에이전트 공부 자료 모음
+
+---
+
+## 데이터가 답이다 더 보기
+
+- 📺 유튜브 · 데이터가 답이다 — https://www.youtube.com/@데이터가답이다
+- 📊 네이버 프리미엄콘텐츠 · 데이터가 답이다 연구소 — https://contents.premium.naver.com/answerindata/answerindatalab
+- 🤖 마블로 베타 신청 (AI 에이전트 팀 관제 플랫폼) — https://marblo.app/founders
+- 📢 공개 텔레그램 채널 — https://t.me/AnswerInData
+
+MIT License
