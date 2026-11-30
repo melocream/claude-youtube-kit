@@ -89,6 +89,7 @@ cp hooks/*.sh ~/.claude/hooks/ && chmod +x ~/.claude/hooks/*.sh
 
 ## 📚 함께 보면 좋은 자료
 
+- [awesome-ml-study](https://github.com/melocream/awesome-ml-study) — 머신러닝·딥러닝 공부 자료 (난이도별)
 - [awesome-llm-study](https://github.com/melocream/awesome-llm-study) — LLM·에이전트 공부 자료 모음
 
 ---
