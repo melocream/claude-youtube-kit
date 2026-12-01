@@ -5,6 +5,17 @@
 
 ![템플릿으로 렌더한 장면 예시](docs/images/scenes_example.png)
 
+## 🚀 가장 쉬운 시작 — 클로드 코드에 이 한 줄만
+
+영상 폴더(녹음 파일·대본이 있는 곳)에서 `claude`를 실행하고 아래를 그대로 붙여 넣으세요. 설치부터 편집까지 알아서 진행합니다.
+
+```
+https://github.com/melocream/claude-youtube-kit 이 키트를 설치해 주고, 이 키트 방식대로 이 폴더의 녹음 파일과 대본으로 영상을 편집해 줘.
+```
+
+- 대본이 아직 없다면: `… 설치해 주고, [주제]로 3분짜리 대본부터 써 줘.`
+- 클로드 코드가 자를 곳·자막·장면을 보여 주면 확인만 하면 됩니다. 공개 글(제목·설명)은 올리기 전에 꼭 먼저 보여 줍니다.
+
 **English summary** — A starter kit for running a YouTube channel with Claude Code: a `CLAUDE.md` template, 8 skills (script, subtitles, video editing with Remotion, thumbnail brief, description, upload checklist, analytics review, trend scout), 2 safety hooks, working Python tools (transcribe with word timestamps, find retakes, cut & loudness-normalize, sentence-level SRT), a Remotion scene template and real example outputs. Korean-first; copy, fill in your channel details, and go.
 
 ---
