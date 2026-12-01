@@ -1,9 +1,11 @@
 # 🎬 Claude Code YouTube Kit — 클로드 코드로 유튜브 채널 운영하기
 
 > 대본 → 녹음 → 자막 → 썸네일 → 업로드 → 성과 점검까지, 유튜브 채널 운영의 반복 작업을 **클로드 코드**에게 맡기는 세팅 키트입니다.
-> 복사해서 내 채널 정보만 채우면 바로 쓸 수 있는 **CLAUDE.md 템플릿 · 스킬 8개 · 안전 훅 2개**가 들어 있습니다.
+> 복사해서 내 채널 정보만 채우면 바로 쓸 수 있는 **CLAUDE.md 템플릿 · 스킬 8개 · 안전 훅 2개**, 그리고 바로 돌아가는 **받아쓰기·컷·자막 도구 4개 · Remotion 장면 템플릿 · 실제 예시 결과물**이 들어 있습니다.
 
-**English summary** — A starter kit for running a YouTube channel with Claude Code: a `CLAUDE.md` template, 8 skills (script, subtitles, video editing with Remotion, thumbnail brief, description, upload checklist, analytics review, trend scout) and 2 safety hooks. Korean-first; copy, fill in your channel details, and go.
+![템플릿으로 렌더한 장면 예시](docs/images/scenes_example.png)
+
+**English summary** — A starter kit for running a YouTube channel with Claude Code: a `CLAUDE.md` template, 8 skills (script, subtitles, video editing with Remotion, thumbnail brief, description, upload checklist, analytics review, trend scout), 2 safety hooks, working Python tools (transcribe with word timestamps, find retakes, cut & loudness-normalize, sentence-level SRT), a Remotion scene template and real example outputs. Korean-first; copy, fill in your channel details, and go.
 
 ---
 
@@ -37,6 +39,9 @@
 | `skills/analytics-review`   | 같은 유형끼리 비교하고 다음 행동 1~3개                       |
 | `skills/trend-scout`        | 최근 7일 인기 영상 → 내 채널 각도 한 줄                      |
 | `hooks/`                    | 위험 명령 차단, 비밀 파일 출력 차단                          |
+| `tools/`                    | **바로 돌아가는 도구 4개**: 받아쓰기(단어 시간) · 다시 말한 곳 찾기 · 컷+쉼 줄이기+음량 · 문장 단위 자막(.srt) |
+| `templates/remotion/`       | 장면 3종(텍스트·숫자·막대) + 장면 표대로 배치하는 코드. 렌더 확인 완료 |
+| `examples/`                 | 대본·단어 시간·컷 제안·자막·설명란 예시 (실제 녹음으로 만든 결과 포함) |
 | `docs/`                     | 설치 가이드, **편집 가이드(코드로 편집하기)**, 작업 흐름, 안전 원칙, 추천 MCP |
 
 ## ⚡ 5분 설치
@@ -57,6 +62,9 @@ cp CLAUDE.md.template ~/내영상폴더/CLAUDE.md   # 열어서 [ ] 부분 채�
 mkdir -p ~/.claude/hooks
 cp hooks/*.sh ~/.claude/hooks/ && chmod +x ~/.claude/hooks/*.sh
 # hooks/settings.example.json 내용을 ~/.claude/settings.json 의 "hooks"에 합치기 (jq 필요)
+
+# 5. (선택) 받아쓰기·자막 도구 — ffmpeg 필요
+pip install -r tools/requirements.txt      # 맥(Apple Silicon)은: pip install mlx-whisper numpy
 ```
 
 설치 후 영상 폴더에서 `claude`를 실행하고 이렇게 말해 보세요.
@@ -68,6 +76,23 @@ cp hooks/*.sh ~/.claude/hooks/ && chmod +x ~/.claude/hooks/*.sh
 ```
 
 자세한 내용은 [docs/setup.md](docs/setup.md), 편집 방식은 [docs/editing.md](docs/editing.md)를 보세요.
+
+## 🧰 도구로 녹음 정리하기 (명령 4줄)
+
+```bash
+python tools/transcribe.py 녹음.mp3 --raw                                   # 단어별 시간 (더듬음까지)
+python tools/find_retakes.py 녹음.mp3 녹음.words.json --deep               # 다시 말한 곳 → 자르기 제안
+python tools/cut_audio.py 녹음.mp3 녹음.words.json --cuts 녹음.cuts.json   # 자르고, 쉼 줄이고, -14 LUFS
+python tools/transcribe.py narration.wav --script 대본.md && python tools/make_srt.py narration.words.json
+```
+
+```
+자르기 제안   35.77–  38.58  '어떤 순서로 보면 되는지' 를 연달아 두 번 말함 → 뒤의 것을 남김
+원본 53.1초 → 편집 46.2초 (자른 구간 1개) → narration.wav
+자막 16줄 → narration.srt
+```
+
+실제 릴스 녹음으로 돌린 결과입니다. 파일은 [examples/](examples/)에 있어요. 클로드 코드에게는 "녹음 넣었어, 받아쓰고 다시 말한 곳 잘라 줘"라고만 하면 subtitle-chunker 스킬이 이 순서대로 실행합니다.
 
 ## 🛡️ 이 키트의 원칙
 

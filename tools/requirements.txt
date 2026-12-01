@@ -1,0 +1,2 @@
+numpy
+faster-whisper   # 맥(Apple Silicon)이면 대신: mlx-whisper
