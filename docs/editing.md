@@ -17,6 +17,10 @@ cd my-channel-video
 npm run dev        # 브라우저에서 미리보기 (Remotion Studio)
 ```
 
+> 바로 돌려 볼 수 있는 코드: [`templates/remotion/`](../templates/remotion/) (장면 3종 + scenes.json). 아래 예시 화면이 이 템플릿으로 렌더한 결과입니다.
+>
+> ![장면 예시](images/scenes_example.png)
+
 ## 2. 장면 표
 
 클로드 코드에게 이렇게 부탁하세요.
