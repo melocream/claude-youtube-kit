@@ -1,5 +1,5 @@
 /**
- * 장면 컴포넌트 3종 + 장면 표(scenes.json)대로 배치하는 Video.
+ * 장면 컴포넌트 4종(텍스트·숫자·막대·이미지) + 장면 표(scenes.json)대로 배치하는 Video.
  * scenes.json 은 tools/make_scenes.py 가 대본·받아쓰기로 만들어 줍니다 (손으로 고쳐도 됨).
  * 음성은 public/voice.wav, 자막은 public/subtitles.srt (Subtitles.tsx).
  * 색·글꼴은 맨 위 THEME 만 바꾸면 전체에 적용됩니다.
@@ -8,6 +8,7 @@ import React from "react";
 import {
   AbsoluteFill,
   Audio,
+  Img,
   Sequence,
   interpolate,
   spring,
@@ -35,6 +36,16 @@ type Scene =
       type: "bar";
       title: string;
       data: [string, number][];
+    }
+  | {
+      start: number;
+      end: number;
+      type: "image";
+      /** public/ 안의 파일 이름 (예: capture.png) */
+      src: string;
+      caption?: string;
+      /** zoom: 천천히 확대(기본) · scroll: 긴 캡처를 위에서 아래로 */
+      motion?: "zoom" | "scroll";
     };
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
@@ -145,11 +156,77 @@ export const BarChart: React.FC<{
   );
 };
 
+/** 이미지·화면 캡처: 가만히 두지 않고 천천히 확대(zoom)하거나 위→아래로 훑기(scroll) */
+export const ImageCard: React.FC<{
+  src: string;
+  caption?: string;
+  motion?: "zoom" | "scroll";
+}> = ({ src, caption, motion = "zoom" }) => {
+  const f = useCurrentFrame();
+  const { width, height, durationInFrames } = useVideoConfig();
+  const v = height > width;
+  const p = interpolate(f, [0, Math.max(1, durationInFrames - 1)], [0, 1], clamp);
+  const scale = motion === "zoom" ? 1 + 0.12 * p : 1;
+  const pos = motion === "scroll" ? `50% ${Math.round(p * 100)}%` : "50% 35%";
+  // 세로 영상은 가운데 3:4 안전 영역에, 가로 영상은 아래 자막 자리를 비워 둠
+  const box = v
+    ? { left: 60, right: 60, top: 280, bottom: 800 }
+    : { left: 160, right: 160, top: 70, bottom: 190 };
+  return (
+    <AbsoluteFill>
+      <div
+        style={{
+          position: "absolute",
+          ...box,
+          borderRadius: 24,
+          overflow: "hidden",
+          boxShadow: "0 20px 60px rgba(0,0,0,0.45)",
+          opacity: interpolate(f, [0, 8], [0, 1], clamp),
+        }}
+      >
+        <Img
+          src={staticFile(src)}
+          style={{
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            objectPosition: pos,
+            transform: `scale(${scale})`,
+            transformOrigin: "50% 35%",
+          }}
+        />
+      </div>
+      {caption ? (
+        // 캡처 위 왼쪽 위 라벨 (자막 자리와 겹치지 않게)
+        <div
+          style={{
+            position: "absolute",
+            left: box.left + 24,
+            top: box.top + 24,
+            maxWidth: width - box.left - box.right - 48,
+            padding: "10px 22px",
+            borderRadius: 12,
+            background: "rgba(14,14,16,0.85)",
+            fontSize: v ? 44 : 38,
+            fontWeight: 800,
+            color: THEME.fg,
+            wordBreak: "keep-all",
+          }}
+        >
+          {caption}
+        </div>
+      ) : null}
+    </AbsoluteFill>
+  );
+};
+
 const Render: React.FC<{ s: Scene }> = ({ s }) => {
   if (s.type === "text") return <TextCard text={s.text} sub={s.sub} />;
   if (s.type === "number")
     return <NumberCard value={s.value} label={s.label} />;
   if (s.type === "bar") return <BarChart title={s.title} data={s.data} />;
+  if (s.type === "image")
+    return <ImageCard src={s.src} caption={s.caption} motion={s.motion} />;
   return null;
 };
 

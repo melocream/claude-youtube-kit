@@ -51,7 +51,7 @@ https://github.com/melocream/claude-youtube-kit 이 키트를 설치해 주고, 
 | `skills/trend-scout`        | 최근 7일 인기 영상 → 내 채널 각도 한 줄                      |
 | `hooks/`                    | 위험 명령 차단, 비밀 파일 출력 차단                          |
 | `tools/`                    | **바로 돌아가는 도구 5개**: 받아쓰기(단어 시간) · 다시 말한 곳 찾기 · 컷+쉼 줄이기+음량 · 문장 단위 자막(.srt) · 대본→장면 표(scenes.json) |
-| `templates/remotion/`       | `npm install` 후 바로 렌더되는 프로젝트: 장면 3종(텍스트·숫자·막대) + 자막 + 16:9·9:16 |
+| `templates/remotion/`       | `npm install` 후 바로 렌더되는 프로젝트: 장면 4종(텍스트·숫자·막대·이미지 캡처) + 자막 + 16:9·9:16 |
 | `examples/`                 | 대본·단어 시간·컷 제안·자막·설명란 예시 (실제 녹음으로 만든 결과 포함) |
 | `docs/`                     | 설치 가이드, **편집 가이드(코드로 편집하기)**, 작업 흐름, 안전 원칙, 추천 MCP |
 
@@ -95,7 +95,7 @@ python tools/transcribe.py 녹음.mp3 --raw                                   # 
 python tools/find_retakes.py 녹음.mp3 녹음.words.json --deep               # 다시 말한 곳 → 자르기 제안
 python tools/cut_audio.py 녹음.mp3 녹음.words.json --cuts 녹음.cuts.json   # 자르고, 쉼 줄이고, -14 LUFS
 python tools/transcribe.py narration.wav --script 대본.md && python tools/make_srt.py narration.words.json
-python tools/make_scenes.py 대본.md narration.words.json --out scenes.json # 대본의 🎬 줄 → 장면 표
+python tools/make_scenes.py 대본.md narration.words.json --out scenes.json # 대본의 🎬 줄 → 장면 표 (캡처 이미지는 대본 옆에)
 cp -R templates/remotion my-video && cd my-video && npm install            # 음성·자막·장면 표를 넣고
 npm run render && npm run render:vertical                                   # 16:9 + 9:16 렌더
 ```

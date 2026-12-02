@@ -9,7 +9,7 @@ description: 녹음과 대본으로 영상을 편집할 때 사용. 대본의 �
 
 ## 바로 쓰는 프로젝트
 
-`templates/remotion/` — `npm install` 후 바로 렌더되는 Remotion 프로젝트. 장면 3종(텍스트 카드·숫자 카드·막대 차트) + 화면 아래 자막 + 16:9(`Main`)·9:16(`Vertical`).
+`templates/remotion/` — `npm install` 후 바로 렌더되는 Remotion 프로젝트. 장면 4종(텍스트 카드·숫자 카드·막대 차트·이미지 캡처) + 화면 아래 자막 + 16:9(`Main`)·9:16(`Vertical`).
 장면 종류를 늘릴 때는 `src/Scenes.tsx`에 컴포넌트를 추가하고 `tools/make_scenes.py`의 장면 판별에 한 줄 더한다.
 
 ## 입력
@@ -24,8 +24,8 @@ description: 녹음과 대본으로 영상을 편집할 때 사용. 대본의 �
 3. **컷·쉼·음량**: `python $K/tools/cut_audio.py 녹음.mp3 녹음.words.json --cuts 녹음.cuts.json` → `narration.wav` (-14 LUFS)
 4. **다시 받아쓰기**: `python $K/tools/transcribe.py narration.wav --script 대본.md`
 5. **자막**: `python $K/tools/make_srt.py narration.words.json` → `narration.srt` (고유명사 오타는 `--fix`)
-6. **장면 표**: `python $K/tools/make_scenes.py 대본.md narration.words.json --out scenes.json` → 출력된 장면 목록을 보고 종류·문구를 확인
-7. **프로젝트 준비**: `cp -R $K/templates/remotion my-video && cd my-video && npm install`, 그리고 `narration.wav → public/voice.wav`, `narration.srt → public/subtitles.srt`, `scenes.json → src/scenes.json`
+6. **장면 표**: `python $K/tools/make_scenes.py 대본.md narration.words.json --out scenes.json` → 출력된 장면 목록을 보고 종류·문구를 확인. "⚠️ 이미지 없음"이 나오면 사람에게 파일을 받거나 텍스트 카드로 둔다
+7. **프로젝트 준비**: `cp -R $K/templates/remotion my-video && cd my-video && npm install`, 그리고 `narration.wav → public/voice.wav`, `narration.srt → public/subtitles.srt`, `scenes.json → src/scenes.json`, 이미지 장면에 쓰는 캡처 파일 → `public/`
 8. **미리보기**: 장면마다 시작 프레임을 `npx remotion still Main out/s1.png --frame=<시작초×30+10>`으로 뽑아 직접 열어 보고 겹침·잘림·오타를 고친다
 9. **렌더**: `npm run render` (16:9) / `npm run render:vertical` (9:16)
 10. **최종 확인**: 길이·음량을 확인하고, 사람에게 완성본을 처음부터 끝까지 보게 한다

@@ -6,16 +6,21 @@
 - 🎬 문구로 장면 종류를 고릅니다
     숫자 카드: "숫자" 또는 따옴표 안이 숫자로 시작  예) 🎬 숫자 카드: "11배" 가장 싼 곳 vs 비싼 곳
     막대 차트: "막대"/"차트" + '이름 값 · 이름 값' 2개 이상  예) 🎬 막대 차트: 비용 A 1.7 · B 7.6 · C 19.1 (달러)
+    이미지: "캡처"/"화면"/"이미지"/"사진" + 파일 이름  예) 🎬 화면 캡처: pricing.png "요금표" (스크롤)
+            이미지 파일은 대본과 같은 폴더에 두세요(렌더 전에 my-video/public/ 으로 복사). 없으면 텍스트 카드로 바꾸고 경고합니다
+            "스크롤"이 있으면 위→아래로 훑기, 없으면 천천히 확대
     그 외: 텍스트 카드 (따옴표 안 문구, 없으면 🎬 문구 그대로)
 - 🎬 없이 🎙만 있는 대본이면 문장마다 텍스트 카드를 만듭니다
 
 사용:
-  python tools/make_scenes.py 대본.md narration.words.json --out my-video/src/scenes.json
+  python tools/make_scenes.py 대본.md narration.words.json --out scenes.json
 ※ 편집(cut_audio.py)한 음성을 다시 받아쓴 words.json을 넣어야 시간이 맞습니다.
 """
 import argparse, difflib, json, pathlib, re
 
 LEGEND = re.compile(r"[🎙🎬]\s*[=:]")
+IMG_FILE = re.compile(r"([\w\-./가-힣]+\.(?:png|jpe?g|webp|gif))", re.I)
+IMG_WORD = re.compile(r"캡처|캡쳐|화면|이미지|사진|screenshot|image", re.I)
 QUOTE = re.compile(r"[\"“”'‘’「」『』]([^\"“”'‘’「」『』]+)[\"“”'‘’「」『』]")
 
 
@@ -75,11 +80,25 @@ def align_starts(blocks, words):
     return out
 
 
-def scene_of(note, lines):
+WARN = []
+
+
+def scene_of(note, lines, public=None):
     first = lines[0]
     if not note:
         return {"type": "text", "text": first}
     q = QUOTE.findall(note)
+    f = IMG_FILE.search(note)
+    if f and IMG_WORD.search(note):
+        name = f.group(1)
+        if public is None or (pathlib.Path(public) / name).exists():
+            scene = {"type": "image", "src": name, "motion": "scroll" if re.search(r"스크롤|scroll", note, re.I) else "zoom"}
+            if q:
+                scene["caption"] = q[0]
+            return scene
+        WARN.append(f"이미지 없음: {pathlib.Path(public) / name} → 텍스트 카드로 대신함 (파일을 넣고 다시 실행하세요)")
+        note = IMG_FILE.sub("", note)
+        q = QUOTE.findall(note)
     body = re.sub(r"^[^:：]{0,12}[:：]\s*", "", note).strip()  # "숫자 카드:" 같은 머리말 제거
     if ("막대" in note or "차트" in note or "bar" in note.lower()) and "·" in body:
         parts = [p.strip() for p in body.split("·")]
@@ -111,9 +130,12 @@ def main():
     ap.add_argument("script", help="대본.md")
     ap.add_argument("words", help="편집된 음성의 words.json")
     ap.add_argument("--out", default="scenes.json")
+    ap.add_argument("--public", help="이미지 장면 파일이 있는 폴더 (기본: 대본과 같은 폴더)")
     ap.add_argument("--tail", type=float, default=0.6, help="마지막 단어 뒤 여유(초)")
     a = ap.parse_args()
     words = json.loads(pathlib.Path(a.words).read_text(encoding="utf-8"))["words"]
+    if a.public is None:
+        a.public = str(pathlib.Path(a.script).resolve().parent)
     blocks = parse_script(a.script)
     if not blocks:
         raise SystemExit("대본에서 🎙 줄을 찾지 못했습니다")
@@ -135,15 +157,17 @@ def main():
         en = round(starts[i + 1], 2) if i + 1 < len(blocks) else total
         if en - st < 0.4:
             continue
-        scenes.append({"start": st, "end": en, **scene_of(b["note"], b["lines"])})
+        scenes.append({"start": st, "end": en, **scene_of(b["note"], b["lines"], a.public)})
     pathlib.Path(a.out).write_text(json.dumps(scenes, ensure_ascii=False, indent=2), encoding="utf-8")
     kinds = {}
     for s in scenes:
         kinds[s["type"]] = kinds.get(s["type"], 0) + 1
     print(f"장면 {len(scenes)}개 {kinds} · 길이 {total}초 → {a.out}" + (f" · 시간 추정 {missed}개(대본과 다르게 읽은 곳)" if missed else ""))
     for s in scenes:
-        label = s.get("text") or s.get("value") or s.get("title")
+        label = s.get("text") or s.get("value") or s.get("title") or s.get("src")
         print(f"  {s['start']:6.2f}–{s['end']:6.2f}  {s['type']:6s} {label}")
+    for w in WARN:
+        print("⚠️ ", w)
 
 
 if __name__ == "__main__":

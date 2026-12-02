@@ -1,6 +1,6 @@
 # Remotion 영상 프로젝트 (바로 렌더)
 
-음성(`public/voice.wav`) + 자막(`public/subtitles.srt`) + 장면 표(`src/scenes.json`)만 넣으면 영상이 나오는 프로젝트입니다. 장면 3종 **텍스트 카드 · 숫자 카드 · 막대 차트**와 화면 아래 자막이 들어 있습니다.
+음성(`public/voice.wav`) + 자막(`public/subtitles.srt`) + 장면 표(`src/scenes.json`)만 넣으면 영상이 나오는 프로젝트입니다. 장면 4종 **텍스트 카드 · 숫자 카드 · 막대 차트 · 이미지(캡처를 천천히 확대하거나 위→아래로 훑기)**와 화면 아래 자막이 들어 있습니다. 이미지 장면 파일은 `public/`에 넣습니다 (예시: `public/sample_capture.png`).
 
 ![예시](../../docs/images/scenes_example.png)
 

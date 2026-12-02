@@ -17,10 +17,11 @@ python $K/tools/find_retakes.py 녹음.mp3 녹음.words.json --deep             
 python $K/tools/cut_audio.py 녹음.mp3 녹음.words.json --cuts 녹음.cuts.json  # 3. → narration.wav (-14 LUFS)
 python $K/tools/transcribe.py narration.wav --script 대본.md                 # 4. 편집된 음성 다시 받아쓰기
 python $K/tools/make_srt.py narration.words.json                             # 5. → narration.srt
-python $K/tools/make_scenes.py 대본.md narration.words.json --out scenes.json # 6. → scenes.json
+python $K/tools/make_scenes.py 대본.md narration.words.json --out scenes.json # 6. → scenes.json (캡처 이미지는 대본과 같은 폴더에)
 
 cp -R $K/templates/remotion my-video && cd my-video && npm install            # 7. 렌더
 cp ../narration.wav public/voice.wav && cp ../narration.srt public/subtitles.srt && cp ../scenes.json src/
+cp ../*.png ../*.jpg public/ 2>/dev/null   # 이미지 장면에 쓸 캡처가 있으면
 npm run still            # 한 프레임 확인 (out/check.png)
 npm run render           # 16:9 → out/video.mp4
 npm run render:vertical  # 9:16 → out/vertical.mp4
@@ -39,23 +40,28 @@ npm run render:vertical  # 9:16 → out/vertical.mp4
 002 🎙 가장 싼 곳과 비싼 곳, 비용이 11배 차이 났어요.
 🎬 막대 차트: 질문 1,000개 비용 A 1.7 · B 7.6 · C 19.1 (달러)
 003 🎙 A는 2달러가 안 됐고, C는 19달러가 넘었습니다.
+🎬 화면 캡처: pricing.png "요금표 화면" (스크롤)
+004 🎙 그런데 답의 품질 차이는 그만큼 크지 않았어요.
 ```
 
 | 🎬 문구                                      | 장면                                           |
 | -------------------------------------------- | ---------------------------------------------- |
 | "숫자" 포함, 또는 따옴표 안이 숫자로 시작    | 숫자 카드 (따옴표 안 = 큰 숫자, 나머지 = 설명) |
 | "막대"/"차트" + `이름 값 · 이름 값` 2개 이상 | 막대 차트 (끝의 `(단위)`는 제목에)             |
+| "캡처"/"화면"/"이미지"/"사진" + 파일 이름     | 이미지 장면 (천천히 확대, "스크롤"이면 위→아래로 훑기, 따옴표 안 = 라벨). 파일이 없으면 텍스트 카드 + 경고 |
 | 그 외                                        | 텍스트 카드 (따옴표 안 문구)                   |
 
 🎬 없이 🎙만 있으면 문장마다 텍스트 카드가 됩니다. 자동으로 만든 `scenes.json`은 손으로(또는 클로드 코드에게 말해서) 고쳐도 됩니다.
 
 ## 장면 종류 늘리기
 
-`templates/remotion/src/Scenes.tsx`에 컴포넌트를 추가하고 `Render`에 한 줄 연결하세요. 예: 자료 화면(캡처 이미지를 천천히 확대), 리액션 컷(1~2초 이미지). 클로드 코드에게는 이렇게 부탁하면 됩니다.
+기본 장면은 4종입니다: 텍스트 카드 · 숫자 카드 · 막대 차트 · 이미지(캡처). 더 필요하면 `templates/remotion/src/Scenes.tsx`에 컴포넌트를 추가하고 `Render`에 한 줄 연결하세요. 클로드 코드에게는 이렇게 부탁하면 됩니다.
 
 ```
-Scenes.tsx에 "image" 장면을 추가해 줘. public/의 이미지를 6초 동안 천천히 확대하고, 대본에서 🎬 자료 화면: 파일명.png 이면 이 장면이 되게 make_scenes.py도 고쳐 줘
+Scenes.tsx에 "reaction" 장면을 추가해 줘. public/의 짧은 이미지·GIF를 1~2초 띄우고, 대본에서 🎬 리액션: 파일명.gif 이면 이 장면이 되게 make_scenes.py도 고쳐 줘
 ```
+
+남이 만든 화면·이미지는 사용 조건을 확인하고 출처를 표기하세요.
 
 ## 미리보기 확인
 
