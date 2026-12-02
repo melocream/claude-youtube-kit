@@ -1,0 +1,24 @@
+{
+  "name": "youtube-kit-video",
+  "private": true,
+  "version": "1.0.0",
+  "description": "장면 표(scenes.json) + 음성(voice.wav) + 자막(subtitles.srt) → 영상",
+  "scripts": {
+    "studio": "remotion studio",
+    "still": "remotion still Main out/check.png --frame=60",
+    "still:vertical": "remotion still Vertical out/check_vertical.png --frame=60",
+    "render": "remotion render Main out/video.mp4",
+    "render:vertical": "remotion render Vertical out/vertical.mp4",
+    "demo": "remotion still Main out/demo.png --frame=140 --props={\"withAudio\":false,\"withSubtitles\":false}"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.544",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.544"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.12",
+    "typescript": "5.6.3"
+  }
+}

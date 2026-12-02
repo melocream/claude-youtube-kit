@@ -7,31 +7,28 @@ description: 녹음과 대본으로 영상을 편집할 때 사용. 대본의 �
 
 타임라인을 마우스로 끄는 대신, **장면을 코드로 만들고 렌더**하는 방식입니다. 예시는 [Remotion](https://www.remotion.dev/)(리액트로 영상을 만드는 도구) 기준이지만, 순서는 다른 도구에서도 같습니다.
 
-## 바로 쓰는 템플릿
+## 바로 쓰는 프로젝트
 
-`templates/remotion/` — 장면 3종(텍스트 카드·숫자 카드·막대 차트) + 장면 표(`scenes.json`)대로 배치하는 `Video`.
-새 프로젝트(`npx create-video@latest`)의 `src/`에 복사해 시작하고, 장면 종류는 같은 방식으로 늘린다.
+`templates/remotion/` — `npm install` 후 바로 렌더되는 Remotion 프로젝트. 장면 3종(텍스트 카드·숫자 카드·막대 차트) + 화면 아래 자막 + 16:9(`Main`)·9:16(`Vertical`).
+장면 종류를 늘릴 때는 `src/Scenes.tsx`에 컴포넌트를 추가하고 `tools/make_scenes.py`의 장면 판별에 한 줄 더한다.
 
 ## 입력
 
-- `대본.md` (🎙 대사 + 🎬 화면 지시)
-- 녹음 파일 + subtitle-chunker가 만든 단어 타임스탬프·컷 목록
+- `대본.md` (🎙 대사 + 🎬 화면 지시 — 🎬 줄 하나 = 장면 하나)
+- 녹음 파일
 
-## 순서
+## 순서 (키트 경로를 `$K`라고 할 때)
 
-1. **컷 적용**: 컷 목록대로 녹음을 잘라 하나의 음성 파일로 만든다 (`tools/cut_audio.py`)
-2. **장면 표 만들기**: 대본 문장마다 `시작 시간 · 끝 시간 · 장면 종류 · 내용`을 표로 만든다
-   - 시작·끝은 그 문장의 첫 단어·마지막 단어 타임스탬프에서 가져온다
-3. **장면 종류는 몇 가지로 고정**해서 재사용한다
-   - 숫자 카드: 핵심 숫자 하나를 크게 (말하는 순간 바로 등장)
-   - 막대·선 차트: 비교·추세
-   - 자료 화면: 웹페이지·문서 캡처를 천천히 스크롤·확대
-   - 텍스트 카드: 소제목·정리 문장
-   - 리액션 컷: 짧은 밈·이미지 (1~2초)
-4. **장면 코드 작성**: 장면 종류별 컴포넌트를 만들고, 장면 표대로 배치한다
-5. **미리보기 확인**: 장면 표의 각 시작 지점 프레임을 이미지로 뽑아 겹침·잘림·오타를 본다
-6. **렌더**: 가로 1920×1080(롱폼) 또는 세로 1080×1920(쇼츠·릴스)
-7. **소리 맞추기**: 음량을 유튜브 기준(약 -14 LUFS)으로 정규화한다
+1. **받아쓰기**: `python $K/tools/transcribe.py 녹음.mp3 --raw`
+2. **다시 말한 곳**: `python $K/tools/find_retakes.py 녹음.mp3 녹음.words.json --deep` → 제안을 사람에게 보여 주고 확인받는다
+3. **컷·쉼·음량**: `python $K/tools/cut_audio.py 녹음.mp3 녹음.words.json --cuts 녹음.cuts.json` → `narration.wav` (-14 LUFS)
+4. **다시 받아쓰기**: `python $K/tools/transcribe.py narration.wav --script 대본.md`
+5. **자막**: `python $K/tools/make_srt.py narration.words.json` → `narration.srt` (고유명사 오타는 `--fix`)
+6. **장면 표**: `python $K/tools/make_scenes.py 대본.md narration.words.json --out scenes.json` → 출력된 장면 목록을 보고 종류·문구를 확인
+7. **프로젝트 준비**: `cp -R $K/templates/remotion my-video && cd my-video && npm install`, 그리고 `narration.wav → public/voice.wav`, `narration.srt → public/subtitles.srt`, `scenes.json → src/scenes.json`
+8. **미리보기**: 장면마다 시작 프레임을 `npx remotion still Main out/s1.png --frame=<시작초×30+10>`으로 뽑아 직접 열어 보고 겹침·잘림·오타를 고친다
+9. **렌더**: `npm run render` (16:9) / `npm run render:vertical` (9:16)
+10. **최종 확인**: 길이·음량을 확인하고, 사람에게 완성본을 처음부터 끝까지 보게 한다
 
 ## 규칙
 
@@ -48,7 +45,8 @@ description: 녹음과 대본으로 영상을 편집할 때 사용. 대본의 �
 
 ## 자주 하는 실수
 - 장면마다 새 컴포넌트를 만듦 → 느리고 품질이 들쭉날쭉. 종류를 5~6개로 고정해 재사용
-- 문장 시작이 아니라 대본 순서로 시간을 나눔 → 말과 화면이 어긋남
+- 문장 시작이 아니라 대본 순서로 시간을 나눔 → 말과 화면이 어긋남 (make_scenes.py가 단어 시간으로 맞춤)
+- 잘린 음성이 아니라 원본 녹음의 words.json으로 장면·자막을 만듦 → 컷 이후 시간이 전부 밀림
 - 미리보기 없이 전체 렌더 → 잘린 글자를 렌더 후에야 발견
 - 음량 정규화를 빠뜨려 다른 영상보다 소리가 작음
 

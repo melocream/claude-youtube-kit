@@ -1,58 +1,35 @@
-# Remotion 장면 템플릿
+# Remotion 영상 프로젝트 (바로 렌더)
 
-장면 표(`scenes.json`)만 바꾸면 영상이 나오는 최소 템플릿입니다. 장면 3종: **텍스트 카드 · 숫자 카드 · 막대 차트**.
+음성(`public/voice.wav`) + 자막(`public/subtitles.srt`) + 장면 표(`src/scenes.json`)만 넣으면 영상이 나오는 프로젝트입니다. 장면 3종 **텍스트 카드 · 숫자 카드 · 막대 차트**와 화면 아래 자막이 들어 있습니다.
 
 ![예시](../../docs/images/scenes_example.png)
 
 ## 쓰는 법
 
 ```bash
-npx create-video@latest my-video     # Blank 템플릿 선택
-cd my-video
-cp ../claude-youtube-kit/templates/remotion/Scenes.tsx ../claude-youtube-kit/templates/remotion/scenes.json src/
+cp -R claude-youtube-kit/templates/remotion my-video
+cd my-video && npm install
+
+# tools/ 로 만든 결과물 넣기 (docs/editing.md 의 1~6번)
+cp ../narration.wav public/voice.wav
+cp ../narration.srt public/subtitles.srt
+cp ../scenes.json src/scenes.json
+
+npm run still            # 한 프레임 확인 → out/check.png
+npm run render           # 16:9 롱폼 → out/video.mp4
+npm run render:vertical  # 9:16 쇼츠·릴스 → out/vertical.mp4
+npm run studio           # 브라우저에서 미리보기·수정
 ```
 
-`src/Root.tsx`:
+음성·자막 없이 장면만 확인하려면 `npm run demo` (out/demo.png).
 
-```tsx
-import { Composition } from "remotion";
-import { Video, totalFrames } from "./Scenes";
+## 파일
 
-export const RemotionRoot: React.FC = () => (
-  <>
-    <Composition
-      id="Main"
-      component={Video}
-      fps={30}
-      width={1920}
-      height={1080}
-      durationInFrames={totalFrames(30)}
-    />
-    <Composition
-      id="Vertical"
-      component={Video}
-      fps={30}
-      width={1080}
-      height={1920}
-      durationInFrames={totalFrames(30)}
-    />
-  </>
-);
-```
+| 파일                | 역할                                                                          |
+| ------------------- | ----------------------------------------------------------------------------- |
+| `src/Scenes.tsx`    | 장면 컴포넌트 + 장면 표대로 배치. 색·글꼴은 맨 위 `THEME`                     |
+| `src/Subtitles.tsx` | `public/subtitles.srt`를 읽어 말하는 시간에 자막 표시 (세로는 안전 영역 높이) |
+| `src/scenes.json`   | 장면 표. `tools/make_scenes.py`가 대본·받아쓰기로 만들어 줌                   |
+| `src/Root.tsx`      | `Main`(1920×1080) · `Vertical`(1080×1920). 길이 = 마지막 장면 끝              |
 
-```bash
-npx remotion still Main out/check.png --frame=140   # 한 프레임 확인
-npx remotion render Main out/final.mp4               # 렌더
-```
-
-음성을 넣으려면 `public/voice.wav`에 두고 `defaultProps={{ withAudio: true }}`를 Composition에 추가하세요.
-색·글꼴은 `Scenes.tsx` 맨 위 `THEME`만 바꾸면 됩니다.
-
-## 장면 표 만들기
-
-클로드 코드에게:
-
-```
-대본.md의 🎬 줄과 narration.words.json을 보고 scenes.json을 만들어 줘.
-문장 첫 단어 시간이 start, 다음 장면 시작이 end. 종류는 text/number/bar 중에서.
-```
+필요: Node.js 18+, ffmpeg(도구 쪽). Remotion은 개인·소규모 팀 무료이고, 회사 규모에 따라 라이선스가 필요할 수 있습니다([remotion.dev/license](https://www.remotion.dev/license)).

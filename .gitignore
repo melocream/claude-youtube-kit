@@ -5,3 +5,5 @@ __pycache__/
 *.edit.json
 narration.*
 !examples/*
+node_modules/
+out/
