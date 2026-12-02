@@ -1,7 +1,6 @@
 """단어 타임스탬프 → 문장 단위 자막(.srt).
 
-- 문장 끝(. ? !)에서 끊고, 한 줄이 너무 길면 쉼표·쉼에서 나눕니다
-- 한두 단어짜리 꼬리는 앞 줄에 붙입니다
+- 문장 하나 = 자막 하나. 긴 문장만 비슷한 길이로 나누고(쉼표·쉼 뒤 우선), 짧은 꼬리를 만들지 않습니다
 - 고유명사 표기 사전(--fix)으로 받아쓰기 오타를 고칩니다. 예: {"기톱": "깃허브", "클로드코드": "클로드 코드"}
 
 사용:
@@ -18,23 +17,39 @@ def fmt(t):
 
 
 def chunks(words, max_chars):
-    out, cur = [], []
-    length = lambda ws: len(" ".join(w["w"] for w in ws))
+    """문장 단위로 묶고, 긴 문장만 비슷한 길이로 나눔 (쉼표·쉼 뒤를 우선). 짧은 꼬리 없음"""
+    text = lambda ws: " ".join(w["w"] for w in ws)
+    sents, cur = [], []
     for i, w in enumerate(words):
         cur.append(w)
         nxt = words[i + 1] if i + 1 < len(words) else None
-        end_sent = bool(re.search(r"[.?!]$", w["w"]))
-        soft = bool(re.search(r",$", w["w"])) or (nxt is not None and nxt["s"] - w["e"] > 0.35)
-        if nxt is None or end_sent or (length(cur) >= max_chars * 0.6 and soft) or length(cur) >= max_chars:
-            out.append(cur)
+        if nxt is None or re.search(r"[.?!]$", w["w"]) or nxt["s"] - w["e"] > 0.8:
+            sents.append(cur)
             cur = []
-    merged = []
-    for c in out:  # 짧은 꼬리는 앞 줄에
-        if merged and len(" ".join(w["w"] for w in c)) <= 4 and not re.search(r"[.?!]$", merged[-1][-1]["w"]):
-            merged[-1] += c
-        else:
-            merged.append(c)
-    return merged
+    out = []
+    for s in sents:
+        n = len(text(s))
+        if n <= max_chars * 1.3 or len(s) < 4:
+            out.append(s)
+            continue
+        parts = -(-n // max_chars)  # 올림
+        target = n / parts
+        start = 0
+        for p in range(parts - 1):
+            best, best_score = None, None
+            for j in range(start + 1, len(s) - 1):  # j 단어 뒤에서 자르기
+                left = len(text(s[start:j + 1]))
+                score = abs(left - target)
+                if re.search(r",$", s[j]["w"]) or s[j + 1]["s"] - s[j]["e"] > 0.25:
+                    score -= target * 0.35
+                if best_score is None or score < best_score:
+                    best, best_score = j, score
+            if best is None:
+                break
+            out.append(s[start:best + 1])
+            start = best + 1
+        out.append(s[start:])
+    return out
 
 
 def main():

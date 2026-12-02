@@ -1,7 +1,7 @@
 # 🎬 Claude Code YouTube Kit — 클로드 코드로 유튜브 채널 운영하기
 
 > 대본 → 녹음 → 자막 → 썸네일 → 업로드 → 성과 점검까지, 유튜브 채널 운영의 반복 작업을 **클로드 코드**에게 맡기는 세팅 키트입니다.
-> 복사해서 내 채널 정보만 채우면 바로 쓸 수 있는 **CLAUDE.md 템플릿 · 스킬 8개 · 안전 훅 2개**, 그리고 바로 돌아가는 **받아쓰기·컷·자막 도구 4개 · Remotion 장면 템플릿 · 실제 예시 결과물**이 들어 있습니다.
+> 복사해서 내 채널 정보만 채우면 바로 쓸 수 있는 **CLAUDE.md 템플릿 · 스킬 8개 · 안전 훅 2개**, 그리고 바로 돌아가는 **받아쓰기·컷·자막·장면 표 도구 5개 · 바로 렌더되는 Remotion 프로젝트(자막 포함) · 실제 예시 결과물**이 들어 있습니다.
 
 ![템플릿으로 렌더한 장면 예시](docs/images/scenes_example.png)
 
@@ -14,7 +14,7 @@ https://github.com/melocream/claude-youtube-kit 이 키트를 설치해 주고, 
 ```
 
 - 대본이 아직 없다면: `… 설치해 주고, [주제]로 3분짜리 대본부터 써 줘.`
-- 클로드 코드가 자를 곳·자막·장면을 보여 주면 확인만 하면 됩니다. 공개 글(제목·설명)은 올리기 전에 꼭 먼저 보여 줍니다.
+- 클로드 코드가 자를 곳·자막·장면을 보여 주면 확인만 하면 됩니다. 결과는 16:9 `out/video.mp4`, 쇼츠·릴스용 9:16 `out/vertical.mp4` (자막 포함). 공개 글(제목·설명)은 올리기 전에 꼭 먼저 보여 줍니다.
 
 **English summary** — A starter kit for running a YouTube channel with Claude Code: a `CLAUDE.md` template, 8 skills (script, subtitles, video editing with Remotion, thumbnail brief, description, upload checklist, analytics review, trend scout), 2 safety hooks, working Python tools (transcribe with word timestamps, find retakes, cut & loudness-normalize, sentence-level SRT), a Remotion scene template and real example outputs. Korean-first; copy, fill in your channel details, and go.
 
@@ -50,8 +50,8 @@ https://github.com/melocream/claude-youtube-kit 이 키트를 설치해 주고, 
 | `skills/analytics-review`   | 같은 유형끼리 비교하고 다음 행동 1~3개                       |
 | `skills/trend-scout`        | 최근 7일 인기 영상 → 내 채널 각도 한 줄                      |
 | `hooks/`                    | 위험 명령 차단, 비밀 파일 출력 차단                          |
-| `tools/`                    | **바로 돌아가는 도구 4개**: 받아쓰기(단어 시간) · 다시 말한 곳 찾기 · 컷+쉼 줄이기+음량 · 문장 단위 자막(.srt) |
-| `templates/remotion/`       | 장면 3종(텍스트·숫자·막대) + 장면 표대로 배치하는 코드. 렌더 확인 완료 |
+| `tools/`                    | **바로 돌아가는 도구 5개**: 받아쓰기(단어 시간) · 다시 말한 곳 찾기 · 컷+쉼 줄이기+음량 · 문장 단위 자막(.srt) · 대본→장면 표(scenes.json) |
+| `templates/remotion/`       | `npm install` 후 바로 렌더되는 프로젝트: 장면 4종(텍스트·숫자·막대·이미지 캡처) + 자막 + 16:9·9:16 |
 | `examples/`                 | 대본·단어 시간·컷 제안·자막·설명란 예시 (실제 녹음으로 만든 결과 포함) |
 | `docs/`                     | 설치 가이드, **편집 가이드(코드로 편집하기)**, 작업 흐름, 안전 원칙, 추천 MCP |
 
@@ -74,7 +74,7 @@ mkdir -p ~/.claude/hooks
 cp hooks/*.sh ~/.claude/hooks/ && chmod +x ~/.claude/hooks/*.sh
 # hooks/settings.example.json 내용을 ~/.claude/settings.json 의 "hooks"에 합치기 (jq 필요)
 
-# 5. (선택) 받아쓰기·자막 도구 — ffmpeg 필요
+# 5. 받아쓰기·자막·편집 도구 — ffmpeg, Node.js 18+ 필요
 pip install -r tools/requirements.txt      # 맥(Apple Silicon)은: pip install mlx-whisper numpy
 ```
 
@@ -88,22 +88,26 @@ pip install -r tools/requirements.txt      # 맥(Apple Silicon)은: pip install 
 
 자세한 내용은 [docs/setup.md](docs/setup.md), 편집 방식은 [docs/editing.md](docs/editing.md)를 보세요.
 
-## 🧰 도구로 녹음 정리하기 (명령 4줄)
+## 🧰 녹음 → 완성 영상 (명령 7줄)
 
 ```bash
 python tools/transcribe.py 녹음.mp3 --raw                                   # 단어별 시간 (더듬음까지)
 python tools/find_retakes.py 녹음.mp3 녹음.words.json --deep               # 다시 말한 곳 → 자르기 제안
 python tools/cut_audio.py 녹음.mp3 녹음.words.json --cuts 녹음.cuts.json   # 자르고, 쉼 줄이고, -14 LUFS
 python tools/transcribe.py narration.wav --script 대본.md && python tools/make_srt.py narration.words.json
+python tools/make_scenes.py 대본.md narration.words.json --out scenes.json # 대본의 🎬 줄 → 장면 표 (캡처 이미지는 대본 옆에)
+cp -R templates/remotion my-video && cd my-video && npm install            # 음성·자막·장면 표를 넣고
+npm run render && npm run render:vertical                                   # 16:9 + 9:16 렌더
 ```
 
 ```
-자르기 제안   35.77–  38.58  '어떤 순서로 보면 되는지' 를 연달아 두 번 말함 → 뒤의 것을 남김
-원본 53.1초 → 편집 46.2초 (자른 구간 1개) → narration.wav
-자막 16줄 → narration.srt
+자르기 제안    3.81–   7.85  '가장 싼 곳과 비싼 곳, 비용이 11배 차이' 를 연달아 두 번 말함 → 뒤의 것을 남김
+원본 29.1초 → 편집 24.7초 (자른 구간 1개) → narration.wav
+자막 11줄 → narration.srt
+장면 4개 {'text': 2, 'number': 1, 'bar': 1} · 길이 24.94초 → scenes.json
 ```
 
-실제 릴스 녹음으로 돌린 결과입니다. 파일은 [examples/](examples/)에 있어요. 클로드 코드에게는 "녹음 넣었어, 받아쓰고 다시 말한 곳 잘라 줘"라고만 하면 subtitle-chunker 스킬이 이 순서대로 실행합니다.
+예시 대본(`examples/대본_예시.md`)으로 실제로 돌린 결과입니다. 자세한 순서와 대본 쓰는 법은 [docs/editing.md](docs/editing.md). 클로드 코드에게는 "녹음 넣었어, 이 키트 방식대로 편집해 줘"라고만 하면 subtitle-chunker → video-editor 스킬이 이 순서대로 실행합니다.
 
 ## 🛡️ 이 키트의 원칙
 

@@ -17,7 +17,7 @@ RAW_HINT = "음, 어, 그, 저기. 말을 더듬거나 같은 말을 반복한 �
 def script_hint(path: str) -> str:
     lines = []
     for l in pathlib.Path(path).read_text(encoding="utf-8").splitlines():
-        if "🎙" in l:
+        if "🎙" in l and not re.search(r"[🎙🎬]\s*[=:]", l):  # 범례 줄 제외
             lines.append(re.sub(r"^.*?🎙\s*", "", l).strip())
     return " ".join(lines)[:800]
 
